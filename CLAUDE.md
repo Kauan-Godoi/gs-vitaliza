@@ -27,7 +27,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 
 | Caminho | O quê |
 | --- | --- |
-| `src/data/site.ts` | **Fonte única dos dados do negócio**: telefone/WhatsApp, e-mail, Instagram, dono, razão social/CNPJ, endereço (**não exibir**), cidades atendidas, horários, formas de pagamento, nota e links do Google, Formspree, serviços, "por que escolher", passos do processo e perguntas frequentes. Também `tracking` (IDs do GA4/Google Ads) e `trackingIds` |
+| `src/data/site.ts` | **Fonte única dos dados do negócio**: telefone/WhatsApp, e-mail, Instagram, dono, razão social/CNPJ, cidade/UF (sem endereço), cidades atendidas, horários, formas de pagamento, nota e links do Google, Formspree, serviços, "por que escolher", passos do processo e perguntas frequentes. Também `tracking` (IDs do GA4/Google Ads) e `trackingIds` |
 | `src/data/results.ts` | Pares de antes/depois (fotos em `src/assets/resultados/`, nomes `<item>-antes` / `<item>-depois`). Cards verticais 3:4, 3 por linha (flex, última linha centralizada). Sem foto, o site mostra um espaço reservado listrado |
 | `src/data/reviews.json` | Avaliações do carrossel, nota média (`averageRating`) e total (`totalReviewCount`). **No repositório fica vazio**: quem preenche é o `fetch-reviews.mjs` durante o build no Actions (não é commitado). Nunca inserir avaliações inventadas, nem para teste. Com o arquivo vazio, a seção mostra só o selo e um botão para o perfil no Google |
 | `src/components/sections/*.astro` | Seções da home, nesta ordem: Hero, Services, WhyUs, Process, Results, Reviews, About, Faq, BlogTeaser, Contact |
@@ -52,7 +52,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 - Content collections no Astro v7: `glob` vem de `astro/loaders`, `z` de `astro/zod` e `render` de `astro:content`.
 - Mantenha nome, telefone, área e horário **iguais ao Perfil da Empresa no Google** (o Google cruza essas informações).
 - Fonte Plus Jakarta Sans hospedada no próprio site via `@fontsource/plus-jakarta-sans` (só o subconjunto `latin-*`, pesos 400–800, importados no `BaseLayout`). **Não usar Google Fonts.**
-- **Nunca exibir o endereço da R. Senegal** (é a casa do dono) em página, rodapé ou dados estruturados. Mostrar só "Taboão da Serra/SP" e a área atendida.
+- **Nunca colocar o endereço do Perfil no Google** (é a casa do dono) em nenhum arquivo do repositório (ele é público), nem em página, rodapé ou dados estruturados. Mostrar só "Taboão da Serra/SP" e a área atendida.
 - Animação `.reveal` só aparece com JS. Respeite `prefers-reduced-motion`.
 - Screenshots com Chrome headless: a janela tem largura mínima de ~500px. Para testar mobile (390px), renderize dentro de um `<iframe>` de 390px.
 
@@ -61,7 +61,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 - Horário: seg–sex 7h–18h; sáb e dom 7h–14h (o horário de **abertura** no fim de semana foi suposto como 7h).
 - Cidades: Taboão da Serra, Osasco, Santo Amaro, Embu das Artes, Itapevi, Cotia e toda a Grande São Paulo.
 - Pagamento: crédito, débito, Pix e dinheiro.
-- Endereço (Perfil no Google): R. Senegal, 29a – Parque Monte Alegre, Taboão da Serra/SP, 06756-420. É a casa do dono: **não aparece no site** (decisão de out/2026). Fica só em `site.address`, sem uso em páginas. A empresa é tratada como área de serviço (atende a domicílio).
+- Endereço: Taboão da Serra/SP. O endereço completo do Perfil no Google é a casa do dono e **não fica no repositório** (decisão de out/2026, removido dos arquivos em dez/2026). A empresa é tratada como área de serviço (atende a domicílio).
 - Perfil no Google: https://share.google/CQ8j87iS3gHWhDKkn (nota 5,0, 62 avaliações em 23/10/2026). `site.google.rating` e `reviewCount` vêm do `reviews.json` (API); 5,0 e 62 são só a reserva no `site.ts` para quando o arquivo estiver vazio (build local, por exemplo).
 - WhatsApp: (11) 97575-1247. Instagram: @gsvitaliza. Formulário: Formspree `mdalegbn`.
 - Empresa: MEI. Razão social 62.892.001 Carlos Eduardo Godoi Soares, CNPJ 62.892.001/0001-45 (`site.legalName` / `site.cnpj`). Aparecem só na política de privacidade, no rodapé e nos dados estruturados; no resto do site o dono é sempre "Cal".
@@ -105,7 +105,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 - O script ignora avaliações sem texto (só estrelas) e descarta as de nota desconhecida (nunca supõe 5 estrelas). Não filtra por nota.
 - Falha temporária (429, 5xx, rede): até 4 tentativas (espera de 5, 20 e 60 s). Se ainda falhar, sai com código 1: o build para e o site no ar continua como está.
 - **Repositório e logs são públicos:** o script nunca imprime tokens, IDs, endereço, nomes ou respostas da API. Erros mostram só etapa, código HTTP e mensagem curta (sequências longas de dígitos mascaradas).
-- O GitHub desativa agendamentos (`schedule`) de repositórios públicos após 60 dias sem atividade no repositório. Se as avaliações pararem de atualizar, ver Actions → Deploy → "Enable workflow".
+- O GitHub desativa agendamentos (`schedule`) de repositórios públicos após 60 dias sem atividade no repositório. O job `keepalive` do `deploy.yml` roda só no evento `schedule` (com `actions: write` só nele e `continue-on-error`, sem afetar o deploy) e executa `gh workflow enable deploy.yml`. **O GitHub não garante que isso zere a contagem dos 60 dias**: é a técnica usada pela comunidade, não documentada. Se as avaliações pararem de atualizar, ver Actions → Deploy → "Enable workflow".
 
 ## Google Ads
 

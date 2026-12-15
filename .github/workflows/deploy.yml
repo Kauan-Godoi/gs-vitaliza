@@ -57,3 +57,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # O GitHub desativa agendamentos de repositórios públicos após 60 dias sem atividade.
+  # Reativar o próprio workflow a cada execução agendada tenta evitar isso (o GitHub NÃO garante
+  # que zere a contagem). Job independente: se falhar, não afeta build nem deploy.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable deploy.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

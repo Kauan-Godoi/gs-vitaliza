@@ -30,12 +30,7 @@ export const site = {
   instagram: 'https://www.instagram.com/gsvitaliza',
   instagramHandle: '@gsvitaliza',
   owner: { name: 'Cal', fullName: 'Carlos Eduardo Godoi Soares', experience: '1 ano e meio' },
-  // Casa do dono: NÃO exibir no site nem nos dados estruturados (empresa de área de serviço).
-  address: {
-    street: 'R. Senegal, 29a',
-    district: 'Parque Monte Alegre',
-    postalCode: '06756-420',
-  },
+  // Empresa de área de serviço (atende a domicílio): só cidade/UF, nunca endereço completo.
   city: 'Taboão da Serra',
   region: 'SP',
   areaServed: ['Taboão da Serra', 'Osasco', 'Santo Amaro', 'Embu das Artes', 'Itapevi', 'Cotia'],
