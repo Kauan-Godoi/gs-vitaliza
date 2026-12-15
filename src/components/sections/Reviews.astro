@@ -218,6 +218,10 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase();
   .carousel__track::-webkit-scrollbar {
     display: none;
   }
+  /* Com um texto aberto ("Leia mais"), os outros cards não esticam até a altura dele. */
+  .carousel__track:has(.is-open) {
+    align-items: start;
+  }
 
   .review {
     scroll-snap-align: start;
