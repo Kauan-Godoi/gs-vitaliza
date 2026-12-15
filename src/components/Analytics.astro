@@ -12,31 +12,41 @@ const conversions = tracking.conversions;
 <script is:inline>
   // Origem da visita, sem cookies: lida da URL e guardada no sessionStorage ('gs-origem') para valer em toda a
   // sessão, ao navegar entre páginas. Se o sessionStorage falhar, vale ao menos a URL atual.
-  // Usos: campo oculto "origem" do formulário e mensagem do WhatsApp ("Vi o anúncio...") em visitas de anúncio.
+  // Tipos: 'anuncio' (gclid, gbraid ou wbraid com valor, ou utm_medium=cpc), 'perfil' (utm_campaign=perfil, link do
+  // Perfil da Empresa no Google) e 'site' (o resto). O anúncio tem prioridade: guardado na sessão, só outro anúncio
+  // o substitui. Usos: campo oculto "origem" do formulário, mensagem do WhatsApp e parâmetro "origem" do generate_lead.
   (() => {
     const KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+    const tipoDe = (params) => {
+      const p = new URLSearchParams(params);
+      if (['gclid', 'gbraid', 'wbraid'].some((k) => p.get(k)) || (p.get('utm_medium') || '').toLowerCase() === 'cpc') return 'anuncio';
+      if ((p.get('utm_campaign') || '').toLowerCase() === 'perfil') return 'perfil';
+      return 'site';
+    };
+
     let params = '';
     try {
       const url = new URLSearchParams(location.search);
       params = KEYS.filter((k) => url.get(k)).map((k) => `${k}=${url.get(k)}`).join('&');
     } catch {}
     try {
+      const saved = sessionStorage.getItem('gs-origem') || '';
+      // Sem parâmetros na URL, vale a origem da sessão. Com parâmetros, a nova origem só entra se a guardada não
+      // for anúncio, ou se a nova também for (um anúncio novo substitui o perfil, o contrário não).
+      if (!params || (tipoDe(saved) === 'anuncio' && tipoDe(params) !== 'anuncio')) params = saved || params;
       if (params) sessionStorage.setItem('gs-origem', params);
-      else params = sessionStorage.getItem('gs-origem') || '';
     } catch {}
 
-    // Anúncio = gclid, gbraid ou wbraid, ou utm_medium=cpc.
-    const found = new URLSearchParams(params);
-    const anuncio =
-      ['gclid', 'gbraid', 'wbraid'].some((k) => found.get(k)) || (found.get('utm_medium') || '').toLowerCase() === 'cpc';
-    window.gsOrigem = { params, anuncio };
+    const tipo = tipoDe(params);
+    window.gsOrigem = { params, tipo };
 
-    // Links com data-wa-ad (whatsappAttrs/whatsappQuote em site.ts) passam a usar a mensagem de anúncio.
-    // Sem JavaScript, o href original ("Vim pelo site") continua valendo.
-    if (!anuncio) return;
+    // Links com data-wa-ad / data-wa-perfil (whatsappAttrs/whatsappQuote em site.ts) passam a usar a mensagem da
+    // origem. Sem JavaScript, o href original ("Vim pelo site") continua valendo.
+    if (tipo === 'site') return;
+    const attr = tipo === 'anuncio' ? 'data-wa-ad' : 'data-wa-perfil';
     const swap = () =>
-      document.querySelectorAll('a[data-wa-ad]').forEach((a) => {
-        a.setAttribute('href', a.getAttribute('data-wa-ad'));
+      document.querySelectorAll(`a[${attr}]`).forEach((a) => {
+        a.setAttribute('href', a.getAttribute(attr));
       });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', swap);
     else swap();
@@ -80,9 +90,10 @@ const conversions = tracking.conversions;
         gtag('js', new Date());
         ids.forEach((id) => gtag('config', id));
 
-        // details: { local_botao, servico? }. A conversão do Google Ads continua igual (uma por clique).
+        // details: { local_botao, servico? }; "origem" (anuncio, perfil ou site) vem de window.gsOrigem.
+        // A conversão do Google Ads continua igual (uma por clique).
         window.gsTrack = (kind, details = {}) => {
-          gtag('event', 'generate_lead', { method: kind, ...details });
+          gtag('event', 'generate_lead', { method: kind, origem: window.gsOrigem?.tipo || 'site', ...details });
           if (adsId && conversions[kind]) gtag('event', 'conversion', { send_to: `${adsId}/${conversions[kind]}` });
         };
 

@@ -3,5 +3,5 @@
 interface Window {
   gsConsent?: (granted: boolean) => void;
   gsTrack?: (kind: 'whatsapp' | 'phone' | 'email' | 'form', details?: { local_botao: string; servico?: string }) => void;
-  gsOrigem?: { params: string; anuncio: boolean };
+  gsOrigem?: { params: string; tipo: 'anuncio' | 'perfil' | 'site' };
 }

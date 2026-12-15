@@ -76,12 +76,17 @@ export function whatsappLink(message = 'Olá! Vim pelo site e gostaria de um or�
 }
 
 /**
- * Atributos de um link de WhatsApp com duas versões da mensagem: `href` com a mensagem normal ("Vim pelo site"),
- * que funciona sem JavaScript, e `data-wa-ad` com a versão para quem chegou por anúncio. O script de origem
- * (Analytics.astro) troca o href pela segunda nessas visitas. Nunca colocar gclid ou outro código na mensagem.
+ * Atributos de um link de WhatsApp com três versões da mensagem: `href` com a mensagem normal ("Vim pelo site"),
+ * que funciona sem JavaScript; `data-wa-ad` para quem chegou por anúncio; e `data-wa-perfil` para quem chegou pelo
+ * Perfil da Empresa no Google (utm_campaign=perfil). O script de origem (Analytics.astro) troca o href conforme a
+ * origem da visita. Nunca colocar gclid ou outro código na mensagem.
  */
-export function whatsappAttrs(message: string, adMessage: string) {
-  return { href: whatsappLink(message), 'data-wa-ad': whatsappLink(adMessage) };
+export function whatsappAttrs(message: string, adMessage: string, profileMessage: string) {
+  return {
+    href: whatsappLink(message),
+    'data-wa-ad': whatsappLink(adMessage),
+    'data-wa-perfil': whatsappLink(profileMessage),
+  };
 }
 
 /** Link de orçamento pelo WhatsApp; `item` é o que será higienizado (ex.: "higienização de sofá"). */
@@ -89,6 +94,7 @@ export function whatsappQuote(item = 'higienização') {
   return whatsappAttrs(
     `Olá! Vim pelo site e gostaria de um orçamento de ${item}.`,
     `Olá! Vi o anúncio de vocês no Google e gostaria de um orçamento de ${item}.`,
+    `Olá! Vi o perfil de vocês no Google e gostaria de um orçamento de ${item}.`,
   );
 }
 
