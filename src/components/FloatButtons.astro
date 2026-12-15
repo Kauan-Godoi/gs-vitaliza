@@ -1,13 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import { site, whatsappLink } from '../data/site';
+import { site, whatsappQuote } from '../data/site';
 ---
 
-<div class="float">
+<div class="float" data-local="flutuante">
   <a class="float__btn float__btn--instagram" href={site.instagram} target="_blank" rel="noopener" aria-label="Instagram da GS Vitaliza">
     <Icon name="instagram" size={26} />
   </a>
-  <a class="float__btn float__btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <a class="float__btn float__btn--whatsapp" {...whatsappQuote()} target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
     <Icon name="whatsapp" size={30} />
   </a>
 </div>

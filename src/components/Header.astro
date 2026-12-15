@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import logo from '../assets/brand/logo.png';
-import { whatsappLink } from '../data/site';
+import { whatsappQuote } from '../data/site';
 
 interface Props {
   /** Flutua sobre o hero escuro da página inicial em vez de ocupar espaço próprio. */
@@ -29,13 +29,13 @@ const links = [
         <Image src={logo} alt="GS Vitaliza — Higienização de Estofados" height={44} densities={[1, 2]} loading="eager" />
       </a>
 
-      <nav class="header__nav" id="menu" aria-label="Principal">
+      <nav class="header__nav" id="menu" aria-label="Principal" data-local="menu">
         <ul>
           {links.map((l) => (
             <li><a href={l.href}>{l.label}</a></li>
           ))}
         </ul>
-        <a class="btn btn--primary header__cta" href={whatsappLink()} target="_blank" rel="noopener">
+        <a class="btn btn--primary header__cta" {...whatsappQuote()} target="_blank" rel="noopener">
           <Icon name="whatsapp" /> Solicitar orçamento
         </a>
       </nav>

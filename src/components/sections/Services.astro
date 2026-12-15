@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
-import { services, whatsappLink } from '../../data/site';
+import { services, whatsappQuote } from '../../data/site';
 import sofa from '../../assets/portfolio/01.jpg';
 import mattress from '../../assets/portfolio/02.jpg';
 import car from '../../assets/portfolio/04.jpg';
@@ -23,7 +23,7 @@ const media: Record<string, { src: ImageMetadata; alt: string; position?: string
 };
 ---
 
-<section class="section" id="servicos">
+<section class="section" id="servicos" data-local="servicos">
   <div class="container">
     <div class="section-head reveal">
       <h2 class="section-title">Nossos serviços</h2>
@@ -57,7 +57,8 @@ const media: Record<string, { src: ImageMetadata; alt: string; position?: string
               <p>{s.text}</p>
               <a
                 class="service__link"
-                href={whatsappLink(`Olá! Vim pelo site e gostaria de um orçamento de ${quote}.`)}
+                {...whatsappQuote(quote)}
+                data-servico={s.id}
                 target="_blank"
                 rel="noopener"
               >

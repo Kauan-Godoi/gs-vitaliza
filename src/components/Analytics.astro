@@ -10,13 +10,37 @@ const conversions = tracking.conversions;
 ---
 
 <script is:inline>
-  // Guarda a origem da visita (gclid e UTMs do anúncio) para enviar junto com o formulário.
-  try {
-    const params = new URLSearchParams(location.search);
-    const keys = ['gclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-    const found = keys.filter((k) => params.get(k)).map((k) => `${k}=${params.get(k)}`);
-    if (found.length) sessionStorage.setItem('gs-origem', found.join('&'));
-  } catch {}
+  // Origem da visita, sem cookies: lida da URL e guardada no sessionStorage ('gs-origem') para valer em toda a
+  // sessão, ao navegar entre páginas. Se o sessionStorage falhar, vale ao menos a URL atual.
+  // Usos: campo oculto "origem" do formulário e mensagem do WhatsApp ("Vi o anúncio...") em visitas de anúncio.
+  (() => {
+    const KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+    let params = '';
+    try {
+      const url = new URLSearchParams(location.search);
+      params = KEYS.filter((k) => url.get(k)).map((k) => `${k}=${url.get(k)}`).join('&');
+    } catch {}
+    try {
+      if (params) sessionStorage.setItem('gs-origem', params);
+      else params = sessionStorage.getItem('gs-origem') || '';
+    } catch {}
+
+    // Anúncio = gclid, gbraid ou wbraid, ou utm_medium=cpc.
+    const found = new URLSearchParams(params);
+    const anuncio =
+      ['gclid', 'gbraid', 'wbraid'].some((k) => found.get(k)) || (found.get('utm_medium') || '').toLowerCase() === 'cpc';
+    window.gsOrigem = { params, anuncio };
+
+    // Links com data-wa-ad (whatsappAttrs/whatsappQuote em site.ts) passam a usar a mensagem de anúncio.
+    // Sem JavaScript, o href original ("Vim pelo site") continua valendo.
+    if (!anuncio) return;
+    const swap = () =>
+      document.querySelectorAll('a[data-wa-ad]').forEach((a) => {
+        a.setAttribute('href', a.getAttribute('data-wa-ad'));
+      });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', swap);
+    else swap();
+  })();
 </script>
 
 {
@@ -56,8 +80,9 @@ const conversions = tracking.conversions;
         gtag('js', new Date());
         ids.forEach((id) => gtag('config', id));
 
-        window.gsTrack = (kind) => {
-          gtag('event', 'generate_lead', { method: kind });
+        // details: { local_botao, servico? }. A conversão do Google Ads continua igual (uma por clique).
+        window.gsTrack = (kind, details = {}) => {
+          gtag('event', 'generate_lead', { method: kind, ...details });
           if (adsId && conversions[kind]) gtag('event', 'conversion', { send_to: `${adsId}/${conversions[kind]}` });
         };
 
@@ -65,9 +90,13 @@ const conversions = tracking.conversions;
           const link = event.target instanceof Element && event.target.closest('a[href]');
           if (!link) return;
           const href = link.getAttribute('href');
-          if (href.includes('wa.me/')) window.gsTrack('whatsapp');
-          else if (href.startsWith('tel:')) window.gsTrack('phone');
-          else if (href.startsWith('mailto:')) window.gsTrack('email');
+          const kind = href.includes('wa.me/') ? 'whatsapp' : href.startsWith('tel:') ? 'phone' : href.startsWith('mailto:') ? 'email' : null;
+          if (!kind) return;
+          // local_botao vem do data-local da área (hero, menu, flutuante, servicos, contato, rodape, blog...).
+          const details = { local_botao: link.closest('[data-local]')?.getAttribute('data-local') || 'outro' };
+          const servico = link.closest('[data-servico]')?.getAttribute('data-servico');
+          if (servico) details.servico = servico;
+          window.gsTrack(kind, details);
         });
       </script>
       <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ids[0]}`} />

@@ -2,11 +2,11 @@
 // Destino do formulário de contato. A visita a esta página conta como conversão "form" no Google Ads.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { whatsappLink } from '../data/site';
+import { whatsappQuote } from '../data/site';
 ---
 
 <BaseLayout title="Mensagem enviada" noindex>
-  <section class="section thanks">
+  <section class="section thanks" data-local="obrigado">
     <div class="container">
       <span class="thanks__icon"><Icon name="check" size={32} /></span>
       <h1 class="section-title">Mensagem enviada!</h1>
@@ -14,7 +14,7 @@ import { whatsappLink } from '../data/site';
         Recebemos seu contato e respondemos em breve. Se preferir agilizar, mande uma foto do estofado pelo WhatsApp.
       </p>
       <div class="thanks__actions">
-        <a class="btn btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener">
+        <a class="btn btn--whatsapp" {...whatsappQuote()} target="_blank" rel="noopener">
           <Icon name="whatsapp" /> Chamar no WhatsApp
         </a>
         <a class="btn btn--outline" href="/">Voltar para o início</a>
@@ -24,7 +24,8 @@ import { whatsappLink } from '../data/site';
 </BaseLayout>
 
 <script is:inline>
-  window.gsTrack?.('form');
+  // O formulário só existe na seção Contato.
+  window.gsTrack?.('form', { local_botao: 'contato' });
 </script>
 
 <style>

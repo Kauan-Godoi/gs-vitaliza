@@ -1,18 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { whatsappLink } from '../data/site';
+import { whatsappQuote } from '../data/site';
 ---
 
 <BaseLayout title="Página não encontrada">
-  <section class="section not-found">
+  <section class="section not-found" data-local="404">
     <div class="container">
       <p class="not-found__code">404</p>
       <h1 class="section-title">Página não encontrada</h1>
       <p class="section-lead">O endereço pode ter mudado. Volte para o início ou fale com a gente.</p>
       <div class="not-found__actions">
         <a class="btn btn--primary" href="/">Ir para o início</a>
-        <a class="btn btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+        <a class="btn btn--whatsapp" {...whatsappQuote()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
       </div>
     </div>
   </section>
