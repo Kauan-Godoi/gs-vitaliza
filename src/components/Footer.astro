@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import logo from '../assets/brand/logo.png';
-import { site, services, trackingIds, whatsappLink } from '../data/site';
+import { site, services, trackingIds, whatsappQuote } from '../data/site';
 
 const year = new Date().getFullYear();
 const hour = (t: string) => t.replace(':00', 'h').replace(/^0/, '');
@@ -10,7 +10,7 @@ const hour = (t: string) => t.replace(':00', 'h').replace(/^0/, '');
 const nearby = site.areaServed.filter((c) => c !== site.city).join(', ');
 ---
 
-<footer class="footer">
+<footer class="footer" data-local="rodape">
   <div class="container footer__grid">
     <div class="footer__brand">
       <div class="footer__logo">
@@ -18,7 +18,7 @@ const nearby = site.areaServed.filter((c) => c !== site.city).join(', ');
       </div>
       <p>Higienização profissional de estofados a domicílio em {site.city} e região.</p>
       <div class="footer__social">
-        <a href={whatsappLink()} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
+        <a {...whatsappQuote()} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
         <a href={site.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
       </div>
     </div>

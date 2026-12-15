@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
-import { site, whatsappLink } from '../../data/site';
+import { site, whatsappQuote } from '../../data/site';
 // Foto sem fundo, com as margens transparentes cortadas (o enquadramento é feito no CSS).
 import cal from '../../assets/brand/cal-recorte.png';
 
@@ -15,7 +15,7 @@ const highlights = [
 ];
 ---
 
-<section class="hero">
+<section class="hero" data-local="hero">
   <div class="container hero__grid">
     <div class="hero__content">
       <a class="hero__rating" href={site.google.profileUrl} target="_blank" rel="noopener">
@@ -36,7 +36,7 @@ const highlights = [
       </ul>
 
       <div class="hero__actions">
-        <a class="btn btn--light" href={whatsappLink()} target="_blank" rel="noopener">
+        <a class="btn btn--light" {...whatsappQuote()} target="_blank" rel="noopener">
           <Icon name="whatsapp" /> Solicitar orçamento gratuito
         </a>
         <a class="btn btn--ghost" href="#resultados">Antes e depois</a>

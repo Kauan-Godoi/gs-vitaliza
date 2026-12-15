@@ -4,9 +4,10 @@ Site da **GS Vitaliza Estofados**, higienização de estofados a domicílio em T
 Desenvolvedor: Kauan Godoi Soares. Dono da empresa: **Cal** (Carlos Eduardo Godoi Soares), com cerca de 1 ano e meio de experiência em set/2026. Sempre tratar como "Cal" no site.
 Todo o conteúdo do site e a comunicação com o usuário são em **português do Brasil**.
 
-## Estado atual (out/2026)
+## Estado atual (dez/2026)
 
 - **O site novo (Astro) está publicado** em https://gsvitaliza.com.br desde 23/10/2026 (merge do PR #1, `redesign` → `main`), antes da API de avaliações.
+- **Carrossel de avaliações no ar desde 15/12/2026** (merge do PR #5, `avaliacoes` → `main`). Na publicação: 80 avaliações no Google, 76 com texto no carrossel, nota 5,0.
 - O GitHub Pages publica pelo workflow `.github/workflows/deploy.yml` (Source = GitHub Actions). **Todo push na `main` vai direto para o ar.** Trabalhe sempre em uma branch (`redesign` ou outra) e só mescle na `main` quando o usuário aprovar.
 - O repositório é clonado do GitHub numa pasta fora do OneDrive (a cópia antiga no OneDrive foi abandonada). Depois de clonar: `npm install`.
 - O site antigo (template Bootstrap) está guardado na tag **`site-antigo`**. Para voltar atrás em emergência: reverter o merge na `main` (`git revert -m 1 <merge>`) ou publicar a partir da tag.
@@ -33,7 +34,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 | `src/components/sections/*.astro` | Seções da home, nesta ordem: Hero, Services, WhyUs, Process, Results, Reviews, About, Faq, BlogTeaser, Contact |
 | `src/components/` | Header (pílula flutuante; prop `overlay` só na home), Footer, Icon (SVGs inline), BeforeAfter (comparador), PostCard, FloatButtons (Instagram + WhatsApp flutuantes), Analytics (tag do Google, Consent Mode v2 e conversões), CookieConsent (aviso de cookies) |
 | `src/layouts/BaseLayout.astro` | `<head>`, fontes, SEO/OG e dados estruturados `HomeAndConstructionBusiness` (sem rua/CEP: empresa de área de serviço). Props `overlayHeader` (hero escuro) e `noindex` |
-| `src/env.d.ts` | Tipos de `window.gsConsent` / `window.gsTrack` |
+| `src/env.d.ts` | Tipos de `window.gsConsent` / `window.gsTrack` / `window.gsOrigem` |
 | `src/content/blog/*.md` | Artigos do blog (schema em `src/content.config.ts`: title, description, date, cover, coverAlt, draft) |
 | `src/pages/` | `index.astro` (com dados estruturados de FAQ), `blog/index.astro`, `blog/[id].astro`, `404.astro`, `obrigado.astro` (destino do formulário, `noindex`, fora do sitemap), `privacidade.astro` (política LGPD) |
 | `src/assets/brand/` | `logo.png` (logo recortada), `cal-recorte.png` (foto do Cal sem fundo, 1180×1656, margens transparentes cortadas; enquadrada no CSS do Hero com `height: 90%`), `hero.jpeg` |
@@ -92,6 +93,8 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 1. **Google Search Console:** verificar o domínio. Se for pela tag HTML, adicionar a `<meta name="google-site-verification">` no `BaseLayout.astro` (o código vem do Search Console); depois enviar `https://gsvitaliza.com.br/sitemap-index.xml`.
 
 **Pendências técnicas:**
+- No Perfil da Empresa no Google, trocar o link do site para `https://gsvitaliza.com.br/?utm_source=google&utm_medium=organic&utm_campaign=perfil` (sem isso a origem "perfil" nunca aparece).
+- No GA4, cadastrar `local_botao`, `servico` e `origem` como dimensões personalizadas (escopo de evento).
 - Marcar **Enforce HTTPS** em Settings → Pages (estava desligado em 23/10/2026).
 - Testar um envio real do formulário (chegada no e-mail pelo Formspree e redirecionamento para `/obrigado/`).
 - Ocultar o endereço no Perfil da Empresa no Google (área de serviço); a API já foi aprovada.
@@ -116,8 +119,11 @@ O site novo existe para receber tráfego de anúncios do Google Ads depois da pu
 - IDs em `tracking` (`src/data/site.ts`). **Vazios = nenhum script do Google, nenhum aviso de cookies e nenhum link "Preferências de cookies".**
 - **Status (23/10/2026):** IDs preenchidos. GA4 `G-2TEQ6JB86T`; Google Ads `AW-18241594151`, com rótulos para `form`, `whatsapp`, `phone` e `email` (o `send_to` é montado como `AW-18241594151/<rótulo>`). Testado no Chrome headless com as requisições ao Google bloqueadas, para não gerar conversões falsas na conta.
 - Consent Mode v2, modo avançado: `ad_storage`, `ad_user_data`, `ad_personalization` e `analytics_storage` começam `denied` antes da tag; `ads_data_redaction` e `url_passthrough` ligados. A escolha fica no `localStorage` (`gs-consent`). O aviso (`CookieConsent.astro`) é um cartão no canto inferior esquerdo no desktop e uma barra no rodapé da tela no celular, com espaço à direita para os botões flutuantes; testado em 390×844 sem cobrir o botão "Solicitar orçamento gratuito" do hero.
-- `Analytics.astro` carrega a tag do Google (gtag) e conta como conversão: clique em link `wa.me` (`whatsapp`), `tel:` (`phone`), `mailto:` (`email`) e a visita a `/obrigado` (`form`). Cada um dispara `generate_lead` no GA4 e, se houver rótulo em `tracking.conversions`, a conversão do Ads.
-- O formulário envia via `fetch` ao Formspree e redireciona para `/obrigado/`. O campo oculto `origem` leva o `gclid`/UTMs da visita (guardados no `sessionStorage`).
+- `Analytics.astro` carrega a tag do Google (gtag) e conta como conversão: clique em link `wa.me` (`whatsapp`), `tel:` (`phone`), `mailto:` (`email`) e a visita a `/obrigado` (`form`). Cada um dispara `generate_lead` no GA4 (uma vez por clique) e, se houver rótulo em `tracking.conversions`, a conversão do Ads.
+- Parâmetros do `generate_lead`: `method` (`whatsapp`, `phone`, `email`, `form`), `origem` (`anuncio`, `perfil` ou `site`, de `window.gsOrigem.tipo`), `local_botao` (vem do `data-local` mais próximo do link: `hero`, `menu`, `flutuante`, `servicos`, `processo`, `sobre`, `duvidas`, `contato`, `rodape`, `blog`, `404`, `obrigado`, `privacidade`; sem marcação = `outro`; o formulário manda `contato`) e `servico` (o `data-servico` dos cards de serviço, ex.: `sofas`). **Área nova com botão de contato precisa de `data-local`.** Para aparecerem nos relatórios do GA4, `local_botao` e `servico` precisam estar cadastrados como dimensões personalizadas (escopo de evento).
+- **Origem da visita, sem cookies:** o primeiro script do `Analytics.astro` (roda mesmo sem IDs em `tracking`) lê `gclid`, `gbraid`, `wbraid` e as UTMs da URL e guarda no `sessionStorage` (`gs-origem`), valendo para a sessão inteira ao navegar entre páginas; se o `sessionStorage` falhar, vale só a URL atual. Expõe `window.gsOrigem = { params, tipo }`. Tipos: **`anuncio`** = `gclid`, `gbraid` ou `wbraid` com valor, ou `utm_medium=cpc`; **`perfil`** = `utm_campaign=perfil` (link do Perfil da Empresa no Google); **`site`** = o resto (sem diferenciar maiúsculas). **O anúncio tem prioridade:** com anúncio guardado na sessão, uma visita posterior com outra origem (perfil ou outras UTMs) não o substitui, nem na mensagem nem no `origem` do formulário; um anúncio novo substitui o perfil.
+- **Mensagem do WhatsApp por origem:** os links de contato usam `whatsappQuote(item)` ou `whatsappAttrs(normal, anuncio, perfil)` de `site.ts`. O `href` sai do build com "Olá! Vim pelo site..." (funciona sem JS); `data-wa-ad` guarda "Olá! Vi o anúncio de vocês no Google..." e `data-wa-perfil` guarda "Olá! Vi o perfil de vocês no Google..."; o script troca o `href` conforme o tipo. **O site do Perfil da Empresa no Google deve apontar para `https://gsvitaliza.com.br/?utm_source=google&utm_medium=organic&utm_campaign=perfil`** (só `utm_campaign=perfil` importa para a mensagem). A mensagem nunca leva gclid nem outro código. O link da política de privacidade (`whatsappLink` puro, sem `data-wa-ad`) não muda. Motivo (dez/2026): o Google Ads registrou 199 cliques e o GA4 só 4 sessões de Paid Search, porque quem recusa ou ignora os cookies quase não aparece; a mensagem permite contar no WhatsApp quem veio de anúncio.
+- O formulário envia via `fetch` ao Formspree e redireciona para `/obrigado/`. O campo oculto `origem` leva `window.gsOrigem.params` (`gclid`/`gbraid`/`wbraid`/UTMs) ou `direto`.
 - Para trocar ou adicionar uma conversão: criar as ações de conversão no Google Ads (tipo "Site", configuração manual com código), copiar o `AW-...` e os rótulos para `tracking`; opcionalmente criar a propriedade GA4 (`G-...`) e vincular ao Ads.
 - A política de privacidade (`/privacidade`) lista os dados coletados (campos do formulário, `origem`) e os fornecedores (Formspree, Google Analytics/Ads/Perfil da Empresa, Meta/WhatsApp, CRM, GitHub Pages) e descreve o aviso de cookies. Atualize a política e a data dela se mudar o formulário ou entrar outra ferramenta.
 

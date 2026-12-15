@@ -4,7 +4,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
-import { site, whatsappLink } from '../../data/site';
+import { site, whatsappAttrs } from '../../data/site';
 import { formatDate } from '../../utils/date';
 import { getPosts } from '../../utils/posts';
 
@@ -52,10 +52,14 @@ const articleSchema = {
     <div class="post__content container">
       <Content />
 
-      <aside class="post__cta">
+      <aside class="post__cta" data-local="blog">
         <h2>Quer deixar seus estofados assim?</h2>
         <p>Mande uma foto pelo WhatsApp e receba seu orçamento grátis. Atendemos {site.city} e toda a Grande São Paulo.</p>
-        <a class="btn btn--whatsapp" href={whatsappLink(`Olá! Li o artigo "${post.data.title}" e gostaria de um orçamento.`)} target="_blank" rel="noopener">
+        <a class="btn btn--whatsapp" {...whatsappAttrs(
+            `Olá! Li o artigo "${post.data.title}" e gostaria de um orçamento.`,
+            `Olá! Vi o anúncio de vocês no Google, li o artigo "${post.data.title}" e gostaria de um orçamento.`,
+            `Olá! Vi o perfil de vocês no Google, li o artigo "${post.data.title}" e gostaria de um orçamento.`,
+          )} target="_blank" rel="noopener">
           <Icon name="whatsapp" /> Solicitar orçamento gratuito
         </a>
       </aside>

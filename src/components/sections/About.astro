@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
-import { site, whatsappLink } from '../../data/site';
+import { site, whatsappQuote } from '../../data/site';
 import fallbackPhoto from '../../assets/portfolio/09.jpg';
 
 // Foto opcional para esta seção (ex.: o Cal em atendimento): salve como src/assets/brand/sobre.jpg.
@@ -18,7 +18,7 @@ const stats = [
 ];
 ---
 
-<section class="section" id="sobre">
+<section class="section" id="sobre" data-local="sobre">
   <div class="container about">
     <div class="about__media reveal">
       <Image src={photo} alt={photoAlt} widths={[400, 600, 800]} sizes="(max-width: 900px) 92vw, 460px" />
@@ -53,7 +53,7 @@ const stats = [
         ))}
       </dl>
 
-      <a class="btn btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener">
+      <a class="btn btn--whatsapp" {...whatsappQuote()} target="_blank" rel="noopener">
         <Icon name="whatsapp" /> Fale com a gente
       </a>
     </div>

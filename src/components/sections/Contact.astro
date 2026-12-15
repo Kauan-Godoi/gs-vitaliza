@@ -1,9 +1,9 @@
 ---
 import Icon from '../Icon.astro';
-import { site, whatsappLink } from '../../data/site';
+import { site, whatsappQuote } from '../../data/site';
 ---
 
-<section class="section" id="contato">
+<section class="section" id="contato" data-local="contato">
   <div class="container">
     <div class="contact reveal">
       <div class="contact__main">
@@ -13,7 +13,7 @@ import { site, whatsappLink } from '../../data/site';
           Mande uma foto pelo WhatsApp e receba seu orçamento sem compromisso. Atendemos {site.city} e toda a Grande São Paulo.
         </p>
         <div class="contact__actions">
-          <a class="btn btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener">
+          <a class="btn btn--whatsapp" {...whatsappQuote()} target="_blank" rel="noopener">
             <Icon name="whatsapp" /> Chamar no WhatsApp
           </a>
           <a class="btn btn--ghost" href={`tel:${site.phoneE164}`}>
@@ -66,9 +66,8 @@ import { site, whatsappLink } from '../../data/site';
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      try {
-        origin.value = sessionStorage.getItem('gs-origem') ?? 'direto';
-      } catch {}
+      // gclid/gbraid/wbraid e UTMs da sessão (ou da URL atual, se o sessionStorage falhar); ver Analytics.astro.
+      origin.value = window.gsOrigem?.params || 'direto';
       button.disabled = true;
       error.hidden = true;
       try {

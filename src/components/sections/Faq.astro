@@ -1,15 +1,19 @@
 ---
 import Icon from '../Icon.astro';
-import { faq, whatsappLink } from '../../data/site';
+import { faq, whatsappAttrs } from '../../data/site';
 ---
 
-<section class="section section--soft" id="duvidas">
+<section class="section section--soft" id="duvidas" data-local="duvidas">
   <div class="container faq">
     <div class="section-head section-head--left reveal">
       <span class="eyebrow">Perguntas frequentes</span>
       <h2 class="section-title">Tire suas dúvidas</h2>
       <p class="section-lead">Não encontrou o que procurava? Chame a gente no WhatsApp.</p>
-      <a class="btn btn--whatsapp faq__cta" href={whatsappLink('Olá! Tenho uma dúvida sobre a higienização.')} target="_blank" rel="noopener">
+      <a class="btn btn--whatsapp faq__cta" {...whatsappAttrs(
+          'Olá! Tenho uma dúvida sobre a higienização.',
+          'Olá! Vi o anúncio de vocês no Google e tenho uma dúvida sobre a higienização.',
+          'Olá! Vi o perfil de vocês no Google e tenho uma dúvida sobre a higienização.',
+        )} target="_blank" rel="noopener">
         <Icon name="whatsapp" /> Perguntar no WhatsApp
       </a>
     </div>

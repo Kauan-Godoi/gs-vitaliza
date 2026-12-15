@@ -3,7 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, whatsappLink } from '../data/site';
 
-const updated = { iso: '2026-10-23', label: '23 de outubro de 2026' };
+const updated = { iso: '2026-12-15', label: '15 de dezembro de 2026' };
 const whatsappHref = whatsappLink('Olá! Tenho uma solicitação sobre os meus dados pessoais.');
 ---
 
@@ -11,7 +11,7 @@ const whatsappHref = whatsappLink('Olá! Tenho uma solicitação sobre os meus d
   title="Política de privacidade"
   description={`Como a ${site.name} coleta, usa e protege seus dados pessoais, de acordo com a LGPD.`}
 >
-  <section class="section">
+  <section class="section" data-local="privacidade">
     <div class="container privacy">
       <h1 class="section-title">Política de Privacidade</h1>
       <p class="privacy__updated">Última atualização: <time datetime={updated.iso}>{updated.label}</time></p>
@@ -38,8 +38,11 @@ const whatsappHref = whatsappLink('Olá! Tenho uma solicitação sobre os meus d
         </li>
         <li>
           <strong>Origem da visita:</strong> quando você chega por um anúncio ou link, registramos informações de campanha
-          (como o identificador de clique do Google Ads e parâmetros UTM) junto com o pedido de orçamento, para sabermos qual
-          anúncio funcionou.
+          (como os identificadores de clique do Google Ads e parâmetros UTM) junto com o pedido de orçamento, para sabermos qual
+          anúncio funcionou. Também usamos essa origem para adaptar a mensagem pronta do WhatsApp: se você veio por um anúncio
+          do Google, ela começa com "Vi o anúncio de vocês no Google"; se veio pelo nosso perfil no Google, com "Vi o perfil
+          de vocês no Google". A mensagem não leva nenhum identificador ou código, e você pode editá-la antes de enviar. Essa informação fica só no armazenamento da sessão do seu navegador
+          (sessionStorage), sem cookies, e é apagada quando você fecha a aba.
         </li>
         <li>
           <strong>Conversas pelo WhatsApp, telefone ou Instagram:</strong> nome, número, mensagens e fotos dos estofados que
