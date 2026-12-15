@@ -54,7 +54,9 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 - Fonte Plus Jakarta Sans hospedada no próprio site via `@fontsource/plus-jakarta-sans` (só o subconjunto `latin-*`, pesos 400–800, importados no `BaseLayout`). **Não usar Google Fonts.**
 - **Nunca colocar o endereço do Perfil no Google** (é a casa do dono) em nenhum arquivo do repositório (ele é público), nem em página, rodapé ou dados estruturados. Mostrar só "Taboão da Serra/SP" e a área atendida.
 - Animação `.reveal` só aparece com JS. Respeite `prefers-reduced-motion`.
-- Screenshots com Chrome headless: a janela tem largura mínima de ~500px. Para testar mobile (390px), renderize dentro de um `<iframe>` de 390px.
+- Screenshots com Chrome headless: a janela tem largura mínima de ~500px. Para testar mobile (390px), renderize dentro de um `<iframe>` de 390px, ou use o DevTools Protocol (`Emulation.setDeviceMetricsOverride`), que aceita 390px direto.
+- Ao testar o carrossel de avaliações: `[data-next]`/`[data-prev]` também existem no lightbox da galeria (que vem antes na página); use `#avaliacoes [data-next]`. E não use `captureBeyondViewport: true` no print: ele redimensiona a janela, o `scroll-snap` se reajusta e o carrossel "salta" de card.
+- Carrossel de avaliações: a inicial do autor fica sempre por baixo da foto; se a foto do Google não carregar, o `<img>` é removido (`onerror`) e a inicial aparece. Com um texto aberto ("Leia mais"), `.carousel__track:has(.is-open)` alinha os cards pelo topo para os outros não esticarem.
 
 ## Dados confirmados pelo cliente
 
