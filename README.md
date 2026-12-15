@@ -43,18 +43,19 @@ Texto do artigo em Markdown...
 
 ## Avaliações do Google
 
-O carrossel lê `src/data/reviews.json`. O script `scripts/fetch-reviews.mjs` preenche esse arquivo com **todas** as avaliações via API do Perfil da Empresa no Google. O workflow roda o script a cada deploy e uma vez por dia.
+O carrossel lê `src/data/reviews.json`. O script `scripts/fetch-reviews.mjs` preenche esse arquivo durante o build no GitHub Actions com **todas** as avaliações com texto, a nota média e o total, via API do Perfil da Empresa no Google. O workflow roda o script a cada deploy e uma vez por dia. No repositório o arquivo fica vazio (nunca coloque avaliações inventadas nele).
 
-Para ativar, cadastre estes secrets no repositório (Settings → Secrets and variables → Actions):
+Secrets do repositório (Settings → Secrets and variables → Actions):
 
-- `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, `GBP_REFRESH_TOKEN` — OAuth da conta Google proprietária do perfil
-- `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID` — IDs da conta e do local no Perfil da Empresa
+- `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, `GBP_REFRESH_TOKEN` (obrigatórios): OAuth da conta Google gerente do perfil
+- `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID` (opcionais): sem eles, o script descobre o local cujo título contém "GS Vitaliza"; se houver zero ou mais de um, para com erro
 
-Sem os secrets o script é ignorado e o site mostra um botão para as avaliações no Google.
+Sem as credenciais o script é ignorado: o site mostra um botão para as avaliações no Google, com a nota e o total de reserva definidos em `src/data/site.ts`. Se a API falhar mesmo depois das novas tentativas, o build para e o site no ar continua como está.
 
 ## Deploy
 
 GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`) a cada push na `main`.
+Só a `main` publica: em outra branch, **Actions → Deploy → Run workflow** roda apenas o build e deixa o artefato `github-pages` para conferência.
 Em **Settings → Pages → Build and deployment → Source**, selecione **GitHub Actions**.
 O domínio personalizado fica em `public/CNAME`.
 

@@ -39,11 +39,13 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase();
           {reviews.map((r) => (
             <li class="review">
               <header class="review__head">
-                {r.photo ? (
-                  <img class="review__avatar" src={r.photo} alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" />
-                ) : (
-                  <span class="review__avatar" aria-hidden="true">{initial(r.author)}</span>
-                )}
+                {/* A inicial fica sempre por baixo: se a foto do Google não carregar, ela aparece no lugar. */}
+                <span class="review__avatar" aria-hidden="true">
+                  {initial(r.author)}
+                  {r.photo && (
+                    <img src={r.photo} alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />
+                  )}
+                </span>
                 <div>
                   <strong class="review__name">{r.author}</strong>
                   <div class="review__meta">
@@ -216,6 +218,10 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase();
   .carousel__track::-webkit-scrollbar {
     display: none;
   }
+  /* Com um texto aberto ("Leia mais"), os outros cards não esticam até a altura dele. */
+  .carousel__track:has(.is-open) {
+    align-items: start;
+  }
 
   .review {
     scroll-snap-align: start;
@@ -236,16 +242,24 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase();
   }
 
   .review__avatar {
+    position: relative;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    object-fit: cover;
+    overflow: hidden;
     background: var(--blue-900);
     color: #fff;
     font-weight: 700;
+  }
+  .review__avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .review__name {
