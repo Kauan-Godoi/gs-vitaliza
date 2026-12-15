@@ -29,7 +29,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 | --- | --- |
 | `src/data/site.ts` | **Fonte única dos dados do negócio**: telefone/WhatsApp, e-mail, Instagram, dono, razão social/CNPJ, endereço (**não exibir**), cidades atendidas, horários, formas de pagamento, nota e links do Google, Formspree, serviços, "por que escolher", passos do processo e perguntas frequentes. Também `tracking` (IDs do GA4/Google Ads) e `trackingIds` |
 | `src/data/results.ts` | Pares de antes/depois (fotos em `src/assets/resultados/`, nomes `<item>-antes` / `<item>-depois`). Cards verticais 3:4, 3 por linha (flex, última linha centralizada). Sem foto, o site mostra um espaço reservado listrado |
-| `src/data/reviews.json` | Avaliações do carrossel. **Vazio de propósito**: nunca inserir avaliações inventadas. Com o arquivo vazio, a seção mostra só o selo e um botão para o perfil no Google |
+| `src/data/reviews.json` | Avaliações do carrossel, nota média (`averageRating`) e total (`totalReviewCount`). **No repositório fica vazio**: quem preenche é o `fetch-reviews.mjs` durante o build no Actions (não é commitado). Nunca inserir avaliações inventadas, nem para teste. Com o arquivo vazio, a seção mostra só o selo e um botão para o perfil no Google |
 | `src/components/sections/*.astro` | Seções da home, nesta ordem: Hero, Services, WhyUs, Process, Results, Reviews, About, Faq, BlogTeaser, Contact |
 | `src/components/` | Header (pílula flutuante; prop `overlay` só na home), Footer, Icon (SVGs inline), BeforeAfter (comparador), PostCard, FloatButtons (Instagram + WhatsApp flutuantes), Analytics (tag do Google, Consent Mode v2 e conversões), CookieConsent (aviso de cookies) |
 | `src/layouts/BaseLayout.astro` | `<head>`, fontes, SEO/OG e dados estruturados `HomeAndConstructionBusiness` (sem rua/CEP: empresa de área de serviço). Props `overlayHeader` (hero escuro) e `noindex` |
@@ -38,8 +38,8 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 | `src/pages/` | `index.astro` (com dados estruturados de FAQ), `blog/index.astro`, `blog/[id].astro`, `404.astro`, `obrigado.astro` (destino do formulário, `noindex`, fora do sitemap), `privacidade.astro` (política LGPD) |
 | `src/assets/brand/` | `logo.png` (logo recortada), `cal-recorte.png` (foto do Cal sem fundo, 1180×1656, margens transparentes cortadas; enquadrada no CSS do Hero com `height: 90%`), `hero.jpeg` |
 | `src/assets/portfolio/` | Fotos da galeria e dos cards de serviço (`07.jpg`, a cadeirinha rasgada, não é usada de propósito). Card sem foto no objeto `media` de `Services.astro` mostra o ícone grande sobre fundo azul; serviço com `quote` em `site.ts` muda o texto da mensagem do WhatsApp |
-| `scripts/fetch-reviews.mjs` | Busca **todas** as avaliações pela API do Perfil da Empresa no Google e grava em `reviews.json` |
-| `.github/workflows/deploy.yml` | Build + deploy no GitHub Pages; roda a cada push na `main` e diariamente às 09:00 UTC (para atualizar as avaliações) |
+| `scripts/fetch-reviews.mjs` | Busca **todas** as avaliações pela API do Perfil da Empresa no Google e grava em `reviews.json` (com nota e total). Descobre sozinho a conta e o local se `GBP_ACCOUNT_ID`/`GBP_LOCATION_ID` não existirem |
+| `.github/workflows/deploy.yml` | Build + deploy no GitHub Pages; roda a cada push na `main` e diariamente às 09:00 UTC (para atualizar as avaliações). O job `deploy` só roda na `main`: em outra branch (Run workflow) só o build roda, e o artefato `github-pages` fica para conferência |
 | `public/CNAME` | `gsvitaliza.com.br` |
 | `public/` (ícones) | Favicon pronto, entregue pelo usuário (`favicon.svg`, `favicon.ico` 16/32/48, `favicon-48x48.png`, `favicon-96x96.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) e `site.webmanifest`. Tags no `<head>` do `BaseLayout.astro`; `theme-color` `#123a8f` |
 
@@ -62,7 +62,7 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 - Cidades: Taboão da Serra, Osasco, Santo Amaro, Embu das Artes, Itapevi, Cotia e toda a Grande São Paulo.
 - Pagamento: crédito, débito, Pix e dinheiro.
 - Endereço (Perfil no Google): R. Senegal, 29a – Parque Monte Alegre, Taboão da Serra/SP, 06756-420. É a casa do dono: **não aparece no site** (decisão de out/2026). Fica só em `site.address`, sem uso em páginas. A empresa é tratada como área de serviço (atende a domicílio).
-- Perfil no Google: https://share.google/CQ8j87iS3gHWhDKkn (nota 5,0, 62 avaliações em 23/10/2026; atualizar `site.google.reviewCount` à mão até a API estar ativa).
+- Perfil no Google: https://share.google/CQ8j87iS3gHWhDKkn (nota 5,0, 62 avaliações em 23/10/2026). `site.google.rating` e `reviewCount` vêm do `reviews.json` (API); 5,0 e 62 são só a reserva no `site.ts` para quando o arquivo estiver vazio (build local, por exemplo).
 - WhatsApp: (11) 97575-1247. Instagram: @gsvitaliza. Formulário: Formspree `mdalegbn`.
 - Empresa: MEI. Razão social 62.892.001 Carlos Eduardo Godoi Soares, CNPJ 62.892.001/0001-45 (`site.legalName` / `site.cnpj`). Aparecem só na política de privacidade, no rodapé e nos dados estruturados; no resto do site o dono é sempre "Cal".
 
@@ -81,8 +81,8 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 6. ✅ Resolvido (23/10/2026): o endereço fica oculto no site.
 7. Atualizar o horário no Perfil do Google para ficar igual ao do site.
 8. Temas para o blog.
-9. Aprovação da API de avaliações pelo Google (ver abaixo).
-10. Depois da aprovação da API do Google, configurar o Perfil da Empresa como área de serviço e ocultar o endereço.
+9. ✅ Resolvido (15/12/2026): API de avaliações aprovada pelo Google.
+10. Configurar o Perfil da Empresa como área de serviço e ocultar o endereço (a API já foi aprovada).
 
 ## Próximos passos (do lado do Kauan)
 
@@ -92,17 +92,20 @@ npm run reviews    # busca avaliações do Google (só funciona com as credencia
 **Pendências técnicas:**
 - Marcar **Enforce HTTPS** em Settings → Pages (estava desligado em 23/10/2026).
 - Testar um envio real do formulário (chegada no e-mail pelo Formspree e redirecionamento para `/obrigado/`).
-- Após a aprovação da API: ocultar o endereço no Perfil da Empresa no Google (área de serviço).
+- Ocultar o endereço no Perfil da Empresa no Google (área de serviço); a API já foi aprovada.
 
 ## API de avaliações do Google
 
 - **Gratuita**, mas exige aprovação: perfil verificado há mais de 60 dias e formulário "Business Profile API access request" com o número do projeto no Google Cloud.
 - Passo a passo combinado: o Cal adiciona o Kauan como Gerente do perfil → projeto no Google Cloud → pedido de acesso → ativar *Google My Business API* (v4, reviews), *My Business Account Management API* e *My Business Business Information API* → OAuth (tela de consentimento Externo, **publicada "Em produção"**, senão o refresh token expira em 7 dias) → refresh token via OAuth Playground com o escopo `https://www.googleapis.com/auth/business.manage` → descobrir o ID da conta e o ID do local.
-- **Status (23/10/2026):** pedido de acesso enviado ao Google em 23/10/2026, registro **6-9945000041834**, prazo de 7 a 10 dias úteis. Tela de consentimento OAuth já está **"Em produção"**.
-- Secrets no GitHub: `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` e `GBP_REFRESH_TOKEN` **já cadastrados**. Faltam `GBP_ACCOUNT_ID` e `GBP_LOCATION_ID`, que só dá para descobrir depois da aprovação. Sem os cinco, o script não faz nada (sai com código 0).
+- **Status (15/12/2026):** acesso **aprovado** (pedido de 23/10/2026, registro 6-9945000041834), cota de 300 requisições por minuto. Tela de consentimento OAuth **"Em produção"**.
+- Secrets no GitHub: `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET` e `GBP_REFRESH_TOKEN` **cadastrados** (obrigatórios; sem eles o script não faz nada e sai com código 0). `GBP_ACCOUNT_ID` e `GBP_LOCATION_ID` são **opcionais** e não estão cadastrados: o script lista as contas (Account Management API) e os locais de cada uma (Business Information API, `readMask=name,title`), com paginação, e usa o único local cujo título contém "GS Vitaliza". Zero ou mais de um local = erro (não escolhe sozinho). Se cadastrar, os dois juntos.
 - **Nunca pedir nem receber as chaves no chat.** O Kauan cadastra direto nos Secrets; o teste é rodando o workflow (Actions → Deploy → Run workflow).
-- Depois de ativa, a API também pode atualizar `site.google.rating` e `reviewCount` (hoje fixos no `site.ts`); o script ainda não faz isso.
-- O script ignora avaliações sem texto (só estrelas).
+- O script grava `averageRating` e `totalReviewCount` da API; o `site.ts` usa esses valores em `site.google.rating` (arredondada a uma casa) e `reviewCount`, e daí Hero, selo das avaliações, Sobre, "por que escolher" e dados estruturados (`AggregateRating`).
+- O script ignora avaliações sem texto (só estrelas) e descarta as de nota desconhecida (nunca supõe 5 estrelas). Não filtra por nota.
+- Falha temporária (429, 5xx, rede): até 4 tentativas (espera de 5, 20 e 60 s). Se ainda falhar, sai com código 1: o build para e o site no ar continua como está.
+- **Repositório e logs são públicos:** o script nunca imprime tokens, IDs, endereço, nomes ou respostas da API. Erros mostram só etapa, código HTTP e mensagem curta (sequências longas de dígitos mascaradas).
+- O GitHub desativa agendamentos (`schedule`) de repositórios públicos após 60 dias sem atividade no repositório. Se as avaliações pararem de atualizar, ver Actions → Deploy → "Enable workflow".
 
 ## Google Ads
 

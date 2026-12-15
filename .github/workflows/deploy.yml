@@ -36,6 +36,7 @@ jobs:
           GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
           GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
           GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
+          # Opcionais: sem eles o script descobre o local "GS Vitaliza" pela API.
           GBP_ACCOUNT_ID: ${{ secrets.GBP_ACCOUNT_ID }}
           GBP_LOCATION_ID: ${{ secrets.GBP_LOCATION_ID }}
 
@@ -47,6 +48,8 @@ jobs:
 
   deploy:
     needs: build
+    # Só a main publica. Em outra branch (Run workflow) o build roda e o artefato fica para conferência.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

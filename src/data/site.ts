@@ -1,5 +1,18 @@
 // Dados centrais do negócio. Mantenha iguais ao Perfil da Empresa no Google
 // (nome, telefone, área e horário) — o Google cruza essas informações.
+import reviewsJson from './reviews.json';
+
+const reviewsData = reviewsJson as { averageRating?: number | null; totalReviewCount?: number | null };
+
+// Nota com uma casa decimal (o Google exibe assim); reserva se o JSON ainda estiver vazio.
+const googleRating =
+  typeof reviewsData.averageRating === 'number' && reviewsData.averageRating > 0
+    ? Math.round(reviewsData.averageRating * 10) / 10
+    : 5.0;
+const googleReviewCount =
+  typeof reviewsData.totalReviewCount === 'number' && reviewsData.totalReviewCount > 0
+    ? reviewsData.totalReviewCount
+    : 62;
 
 export const site = {
   name: 'GS Vitaliza Estofados',
@@ -33,9 +46,10 @@ export const site = {
   ],
   paymentMethods: ['Crédito', 'Débito', 'Pix', 'Dinheiro'],
   google: {
-    rating: 5.0,
-    // Conferido no perfil em 23/10/2026. Atualizar à mão até a API de avaliações estar ativa.
-    reviewCount: 62,
+    // Vêm de reviews.json (API do Perfil da Empresa, atualizado a cada build).
+    // Reserva: 5,0 e 62, conferidos no perfil em 23/10/2026, usados se a API ainda não preencheu o arquivo.
+    rating: googleRating,
+    reviewCount: googleReviewCount,
     profileUrl: 'https://share.google/CQ8j87iS3gHWhDKkn',
     // TODO: link "Pedir avaliações" do painel business.google.com (g.page/r/.../review).
     reviewUrl: 'https://share.google/CQ8j87iS3gHWhDKkn',
